@@ -16,7 +16,7 @@ die()  {
 gh_annotate() {
   [ "${GITHUB_ACTIONS:-}" = true ] || return 0
   local lvl="$1" f="$2"
-  [ -f "$f" ] || return 0
+  [ -s "$f" ] || return 0
   head -c 3500 "$f" | sed 's/%/%25/g' | awk -v l="$lvl" -v t="$(basename "$0")" 'BEGIN{ORS=""} {gsub(/\r/,""); a=a $0 "%0A"} END{print "::" l " title=" t "::" a "\n"}'
 }
 require() { command -v "$1" >/dev/null 2>&1 || die "Falta la herramienta: $1"; }

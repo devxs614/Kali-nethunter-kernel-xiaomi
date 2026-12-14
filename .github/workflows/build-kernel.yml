@@ -96,7 +96,8 @@ jobs:
         run: bash scripts/05_fetch_toolchain.sh
 
       - name: Guardar toolchain
-        if: steps.tc-cache.outputs.cache-hit != 'true'
+        # Ambas patas de la matriz usan el mismo toolchain: lo guarda solo la de 17.0.
+        if: steps.tc-cache.outputs.cache-hit != 'true' && matrix.ksrc_branch == '17.0'
         uses: actions/cache/save@v4
         with:
           path: work/toolchains
