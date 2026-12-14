@@ -1,0 +1,13 @@
+# Todo lo que generan los scripts / CI (no se versiona)
+/work/
+/work*/
+out/
+/prebuilt/
+toolchains/
+.ccache/
+*.img
+*.zip
+*.o
+*.ko
+*.log
+__pycache__/
