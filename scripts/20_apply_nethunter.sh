@@ -26,8 +26,9 @@ fi
 # --- 1) Parches ---------------------------------------------------------------
 # apply_patch <fichero> <etiqueta> <required:0|1>
 apply_patch() {
-  local file="$1" name="$2" required="$3" src tmp log_file rc
+  local file="$1" name="$2" required="$3" src tmp log_file rc safe
   src="$file"
+  safe="${name//\//_}"   # nombre apto para ficheros (propio/x.patch -> propio_x.patch)
   if [ ! -f "$src" ]; then
     echo "AUSENTE    $name" >> "$REPORT"
     [ "$required" = 1 ] && die "Falta el parche obligatorio $name"
@@ -35,12 +36,12 @@ apply_patch() {
   fi
   # Filtro de rebase propio (adapta contexto al árbol 4.14.357), si existe.
   if [ -x "$OWN/rebase/$name.filter" ]; then
-    tmp="$WORK/.rebased-$name"
+    tmp="$WORK/.rebased-$safe"
     "$OWN/rebase/$name.filter" < "$file" > "$tmp"
     src="$tmp"
     log "Usando filtro de rebase para $name"
   fi
-  log_file="$WORK/.smartpatch-$name.log"
+  log_file="$WORK/.smartpatch-$safe.log"
   set +e
   python3 "$REPO_ROOT/scripts/smartpatch.py" "$src" --report "$log_file.detail" > "$log_file" 2>&1
   rc=$?

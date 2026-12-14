@@ -1,0 +1,38 @@
+From 2776b771df35a3e2cfb6aab1e5e313a8e7d5aff8 Mon Sep 17 00:00:00 2001
+From: NetHunter mojito CI <nethunter-mojito@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 19:10:16 +0000
+Subject: [PATCH 2/2] rtl8812au: use the kernel's fallthrough macro
+
+The aircrack-ng rtl88xxau driver added by the Kali NetHunter kernel-builder
+picks '__attribute__ ((fallthrough))' for kernels older than 5.4. This
+4.14.357-openela tree already backports the 'fallthrough' pseudo-keyword from
+<linux/compiler_types.h>, so the token is macro-expanded inside the attribute
+and clang fails with:
+
+  rtw_mlme_ext.c:1347: error: use of undeclared identifier '__fallthrough__'
+
+Use the 'fallthrough;' macro, which is what the >= 5.4 branch means.
+---
+ drivers/net/wireless/realtek/rtl8812au/core/rtw_mlme_ext.c | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/drivers/net/wireless/realtek/rtl8812au/core/rtw_mlme_ext.c b/drivers/net/wireless/realtek/rtl8812au/core/rtw_mlme_ext.c
+index 79cbe2db8..76d3a728b 100644
+--- a/drivers/net/wireless/realtek/rtl8812au/core/rtw_mlme_ext.c
++++ b/drivers/net/wireless/realtek/rtl8812au/core/rtw_mlme_ext.c
+@@ -1343,11 +1343,7 @@ void mgt_dispatcher(_adapter *padapter, union recv_frame *precv_frame)
+ 			ptable->func = &OnAuth;
+ 		else
+ 			ptable->func = &OnAuthClient;
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0)
+-	__attribute__ ((fallthrough));
+-#else
+-			__attribute__ ((__fallthrough__));
+-#endif
++		fallthrough;
+ 	case WIFI_ASSOCREQ:
+ 	case WIFI_REASSOCREQ:
+ 		_mgt_dispatcher(padapter, ptable, precv_frame);
+-- 
+2.43.0
+
