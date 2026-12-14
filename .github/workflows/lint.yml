@@ -1,0 +1,39 @@
+name: Lint (scripts y YAML)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -x -S warning scripts/*.sh patches/4.14/rebase/*.filter
+      - name: Python
+        run: python3 -m py_compile scripts/*.py
+      - name: YAML (devices.yml.fragment y workflows)
+        run: |
+          python3 - <<'EOF'
+          import yaml, glob
+          d = yaml.safe_load(open('nethunter-device/devices.yml.fragment'))
+          k = d[0]['mojito']['kernels'][0]
+          assert k['id'] == 'mojito-los' and k['slot_device'] == 1
+          for f in glob.glob('.github/workflows/*.yml'):
+              yaml.safe_load(open(f))
+          print('YAML OK')
+          EOF
+      - name: Fragmento de config (sintaxis)
+        run: |
+          bad=$(grep -v -E '^\s*$|^#|^CONFIG_[A-Z0-9_]+=("[^"]*"|[ymn]|[0-9]+)$' config/nethunter_mojito.fragment || true)
+          [ -z "$bad" ] || { echo "Líneas inválidas:"; echo "$bad"; exit 1; }
+          while read -r s; do
+            grep -qx "CONFIG_${s}=y" config/nethunter_mojito.fragment || { echo "Núcleo $s no está =y en el fragmento"; exit 1; }
+          done < <(grep -v -E '^\s*(#|$)' config/nethunter_core.list)
+          echo "Fragmento OK"

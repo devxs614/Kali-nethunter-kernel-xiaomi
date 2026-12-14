@@ -1,0 +1,223 @@
+name: Build NetHunter Kernel (mojito/sunny)
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "stable = commits fijados (reproducible) | nightly = punta de las ramas"
+        type: choice
+        options: [stable, nightly]
+        default: stable
+      cfi_mode:
+        description: "strict (recomendado) | permissive (solo si un adaptador USB provoca reinicios por CFI)"
+        type: choice
+        options: [strict, permissive]
+        default: strict
+      stock_boot_url:
+        description: "(Opcional) URL del boot.img de tu ROM A17 para generar también un boot.img"
+        type: string
+        default: ""
+      release:
+        description: "Publicar una release de GitHub con los artefactos"
+        type: boolean
+        default: true
+  push:
+    paths:
+      - 'config/**'
+      - 'scripts/**'
+      - 'patches/**'
+      - 'anykernel/**'
+      - 'nethunter-device/**'
+      - '.github/workflows/build-kernel.yml'
+  schedule:
+    # Nightly mensual sobre la punta de las ramas (parches de seguridad al día).
+    - cron: '17 4 1 * *'
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Kernel ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "Android 17 (rama 17.0)"
+            ksrc_branch: "17.0"
+            andver: seventeen
+            kernel_id: mojito-los
+          - label: "Android 16 (rama 16.2)"
+            ksrc_branch: "16.2"
+            andver: sixteen
+            kernel_id: mojito-los
+    env:
+      KSRC_BRANCH: ${{ matrix.ksrc_branch }}
+      ANDVER: ${{ matrix.andver }}
+      KERNEL_ID: ${{ matrix.kernel_id }}
+      CHANNEL: ${{ github.event_name == 'schedule' && 'nightly' || inputs.channel || 'stable' }}
+      CFI_MODE: ${{ inputs.cfi_mode || 'strict' }}
+      STOCK_BOOT_URL: ${{ matrix.ksrc_branch == '17.0' && inputs.stock_boot_url || '' }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 3G
+    steps:
+      - name: Checkout repo orquestador
+        uses: actions/checkout@v4
+
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost \
+                      /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Dependencias
+        run: bash scripts/00_setup_env.sh
+
+      - name: Cache toolchain (AOSP Clang fijado)
+        uses: actions/cache@v4
+        with:
+          path: work/toolchains
+          key: clang-${{ hashFiles('config/build.env') }}
+
+      - name: Toolchain Clang
+        run: bash scripts/05_fetch_toolchain.sh
+
+      - name: Obtener fuentes (kernel + kali builder + AnyKernel3)
+        run: bash scripts/10_fetch_sources.sh
+
+      - name: Aplicar NetHunter (parches + config)
+        run: bash scripts/20_apply_nethunter.sh
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-
+
+      - name: Compilar
+        run: bash scripts/30_build_kernel.sh
+
+      - name: Verificar binario (IKCONFIG + símbolos)
+        run: bash scripts/50_verify.sh
+
+      - name: Empaquetar (AnyKernel3 + paquete Kali + boot.img si hay stock)
+        run: bash scripts/40_package.sh
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.label }}"
+            echo '```'
+            cat work/sources.txt work/toolchain_version.txt 2>/dev/null || true
+            echo
+            cat work/patches_report.txt 2>/dev/null || true
+            echo
+            grep -v '^OK' work/verify_report.txt 2>/dev/null || true
+            grep -c '^OK' work/verify_report.txt 2>/dev/null | sed 's/^/comprobaciones OK: /' || true
+            echo
+            cat prebuilt/SHA256SUMS.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: nethunter-mojito-${{ matrix.andver }}-${{ github.run_number }}
+          path: |
+            prebuilt/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Subir logs (siempre, también si falla)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.andver }}-${{ github.run_number }}
+          path: |
+            work/build.log
+            work/sources.txt
+            work/kernel_commit.txt
+            work/toolchain_version.txt
+            work/patches_report.txt
+            work/config_check.txt
+            work/merge_config.log
+            work/verify_report.txt
+            work/verify_version.txt
+            work/verify.config
+            work/bootimg_report.txt
+            work/.smartpatch-*.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  release:
+    name: Publicar release
+    needs: build
+    if: >-
+      success() && (
+        (github.event_name == 'workflow_dispatch' && inputs.release) ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nethunter-mojito-*-${{ github.run_number }}
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: logs-*-${{ github.run_number }}
+          path: logs
+
+      - name: Notas de la release
+        env:
+          CHANNEL: ${{ github.event_name == 'schedule' && 'nightly' || inputs.channel || 'stable' }}
+        run: |
+          {
+            echo "Kernel Kali NetHunter para **Xiaomi Redmi Note 10 (mojito/sunny)**, canal \`$CHANNEL\`."
+            echo
+            echo "- **Android 17** (LineageOS 24 / PixelOS 17 / Infinity-X A17): \`*-a17-*-AnyKernel3.zip\`"
+            echo "- **Android 16** (ROMs A16 QPR2): \`*-a16-*-AnyKernel3.zip\`"
+            echo
+            echo "Antes de flashear lee la [guía de flasheo](https://github.com/${{ github.repository }}/blob/${{ github.sha }}/GUIA_DE_FLASHEO.md) y verifica el SHA256."
+            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} · commit \`${{ github.sha }}\`"
+            for d in logs/logs-*; do
+              echo; echo "### $(basename "$d")"; echo '```'
+              cat "$d/sources.txt" "$d/toolchain_version.txt" "$d/verify_version.txt" 2>/dev/null
+              echo; cat "$d/patches_report.txt" 2>/dev/null | grep -E '^(APLICADO|OMITIDO|AUSENTE)'
+              echo; echo "Verificación estática: $(grep -c '^OK' "$d/verify_report.txt") OK, $(grep -c '^FALLA' "$d/verify_report.txt" || true) fallos"
+              echo '```'
+            done
+            echo; echo "### SHA256"; echo '```'
+            cat dist/*/SHA256SUMS.txt
+            echo '```'
+          } > release_notes.md
+          cat dist/*/SHA256SUMS.txt > SHA256SUMS.txt
+          cat release_notes.md
+
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NetHunter mojito/sunny build ${{ github.run_number }}
+          body_path: release_notes.md
+          prerelease: ${{ github.event_name == 'schedule' }}
+          files: |
+            dist/*/*.zip
+            dist/*/*.img
+            dist/*/*Image.gz-dtb
+            dist/*/*-config.txt
+            SHA256SUMS.txt
