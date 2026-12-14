@@ -58,7 +58,11 @@ apply_patch() {
       ok "Aplicado $name ($n hunk(s) ya presentes omitidos)"
     fi
   else
-    echo "OMITIDO    $name (conflicto real; ver detalle)" >> "$REPORT"
+    if grep -q '^CONFLICTO' "$log_file" && ! grep '^CONFLICTO' "$log_file" | grep -qv 'no existe en este árbol'; then
+      echo "OMITIDO    $name (no aplicable: el árbol no tiene el fichero que corrige)" >> "$REPORT"
+    else
+      echo "OMITIDO    $name (conflicto real; ver detalle)" >> "$REPORT"
+    fi
     grep '^CONFLICTO' "$log_file" | sed 's/^/           /' >> "$REPORT" || true
     if [ "$required" = 1 ]; then
       cat "$log_file" >&2

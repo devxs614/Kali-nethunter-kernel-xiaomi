@@ -1,0 +1,40 @@
+From 9a3569c3f86ec9408429b6703b23aa31fb91d8c3 Mon Sep 17 00:00:00 2001
+From: NetHunter mojito CI <nethunter-mojito@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 19:14:29 +0000
+Subject: [PATCH] rtl8812au: rename symbols that clash with rtw88 when both are
+ built-in
+
+The Kali NetHunter kernel-builder adds both the aircrack-ng rtl88xxau driver
+(CONFIG_88XXAU) and the rtw88 backport (CONFIG_RTW88). As modules they live in
+separate namespaces, but this kernel builds everything in (CONFIG_MODULES is
+off) and the vmlinux link fails with:
+
+  ld.lld: error: duplicate symbol: rtw_regd_init
+  ld.lld: error: duplicate symbol: rtw_sec_write_cam
+
+Rename rtl88xxau's copies at preprocessing time from its Makefile, so the
+driver sources stay untouched.
+---
+ drivers/net/wireless/realtek/rtl8812au/Makefile | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/net/wireless/realtek/rtl8812au/Makefile b/drivers/net/wireless/realtek/rtl8812au/Makefile
+index 506827b17..79db4eede 100755
+--- a/drivers/net/wireless/realtek/rtl8812au/Makefile
++++ b/drivers/net/wireless/realtek/rtl8812au/Makefile
+@@ -17,6 +17,12 @@ EXTRA_CFLAGS += -Wno-date-time	# Fix compile error && warning on gcc 4.9 and lat
+ #endif
+ 
+ EXTRA_CFLAGS += -I$(src)/include
++
++# Built-in next to rtw88 (CONFIG_RTW88=y) both drivers export rtw_regd_init and
++# rtw_sec_write_cam; give this driver's copies a private name to avoid
++# "duplicate symbol" at the vmlinux link.
++EXTRA_CFLAGS += -Drtw_regd_init=rtl88xxau_rtw_regd_init
++EXTRA_CFLAGS += -Drtw_sec_write_cam=rtl88xxau_rtw_sec_write_cam
+ EXTRA_LDFLAGS += --strip-debug
+ 
+ ########################## WIFI IC ############################
+-- 
+2.43.0
+

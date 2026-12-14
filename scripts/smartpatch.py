@@ -117,6 +117,9 @@ def main():
                     continue
             conflicts.append(f"{path} (fichero nuevo que choca con uno existente)")
             continue
+        if not os.path.exists(path):
+            conflicts.append(f"{path} (el fichero no existe en este árbol: parche no aplicable)")
+            continue
         if not hunks:  # cambios de modo/renombres sin hunks
             conflicts.append(f"{path} (cabecera sin hunks no aplicable)")
             continue
