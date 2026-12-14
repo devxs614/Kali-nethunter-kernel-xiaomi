@@ -140,9 +140,10 @@ teléfono. Si algo va mal, reinicias y vuelves a tu sistema intacto. Necesita un
   `NetHunter-mojito-a17-...-boot.img`.
 - **Opción B — en tu PC (Windows/macOS/Linux, solo Python 3):**
   ```bash
+  git clone https://github.com/devxs614/Kali-nethunter-kernel-xiaomi
   git clone https://android.googlesource.com/platform/system/tools/mkbootimg
   unzip NetHunter-mojito-a17-...-AnyKernel3.zip Image
-  python3 scripts/repack_boot.py --mkbootimg-dir mkbootimg \
+  python3 Kali-nethunter-kernel-xiaomi/scripts/repack_boot.py --mkbootimg-dir mkbootimg \
       --stock boot_rom.img --kernel Image --out nethunter_boot.img
   ```
   El script comprueba que **solo** cambia el kernel (cabecera, ramdisk y cmdline idénticos).
