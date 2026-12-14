@@ -1,0 +1,30 @@
+From 4aea3972d26819c23c6f9ebb53cfee23fc72b97d Mon Sep 17 00:00:00 2001
+From: NetHunter mojito CI <nethunter-mojito@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 19:21:06 +0000
+Subject: [PATCH] kernel: embed the real .config in /proc/config.gz again
+
+This tree hardcodes IKCONFIG to arch/arm64/configs/mojito-stock_defconfig, a
+4.14.190 stock configuration, so /proc/config.gz does not describe the running
+kernel at all. NetHunter relies on IKCONFIG to verify what the kernel really
+provides (CI static check, and 'zcat /proc/config.gz' on the device), so go
+back to the upstream rule and embed $(KCONFIG_CONFIG).
+---
+ kernel/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/kernel/Makefile b/kernel/Makefile
+index a5b31fa0c..110bd9e70 100644
+--- a/kernel/Makefile
++++ b/kernel/Makefile
+@@ -120,7 +120,7 @@ obj-$(CONFIG_HAS_IOMEM) += memremap.o
+ $(obj)/configs.o: $(obj)/config_data.h
+ 
+ targets += config_data.gz
+-$(obj)/config_data.gz: arch/arm64/configs/mojito-stock_defconfig FORCE
++$(obj)/config_data.gz: $(KCONFIG_CONFIG) FORCE
+ 	$(call if_changed,gzip)
+ 
+       filechk_ikconfiggz = (echo "static const char kernel_config_data[] __used = MAGIC_START"; cat $< | scripts/basic/bin2c; echo "MAGIC_END;")
+-- 
+2.43.0
+

@@ -16,6 +16,8 @@ del run.
 | `field designator 'needs_full_init'…` (rtl8xxxu) | Backport de stable que el parche rtl8188eus de Kali no contempla | Ya resuelto por `patches/4.14/0001-…`. |
 | `undeclared identifier '__fallthrough__'` (rtl8812au) | El árbol ya trae la macro `fallthrough` | Ya resuelto por `patches/4.14/0002-…`. |
 | `'wlan_hdd_frame_inject.h' file not found` (qcacld) | Este árbol aplana los includes de qcacld en `inc/` con enlaces simbólicos | Ya resuelto por `patches/4.14/0003-…`. Si Kali añade más cabeceras al parche, enlázalas igual. |
+| `ld.lld: duplicate symbol: rtw_regd_init` / `rtw_sec_write_cam` | rtl88xxau y rtw88 built-in a la vez exportan los mismos nombres | Ya resuelto por `patches/4.14/0004-…` (renombra las copias de rtl88xxau). |
+| `ld.lld: undefined symbol: is_broadcast_mac_addr` | `extern __inline` (gnu89) en rtl88xxau no emite copia y ThinLTO no siempre inlinea | Ya resuelto por `patches/4.14/0005-…` (`static __inline`). |
 | Error de **CFI/LTO** en un driver (tipo de puntero a función incompatible) | Driver fuera de árbol no "limpio" para CFI | Corrige el prototipo en un parche propio. Diagnóstico temporal: lanza el workflow con `cfi_mode = permissive`. **No** desactives `CFI_CLANG` ni LTO. |
 | `yylloc` duplicado en dtc | Lexer antiguo con GCC/Clang modernos | No aplica en este árbol: genera `dtc-lexer` desde `dtc-lexer.l`, que ya trae el arreglo (por eso `fix-yylloc` sale omitido). |
 | `clang: command not found` | Toolchain no descargado | `scripts/05_fetch_toolchain.sh`; comprueba que `android.googlesource.com` responde. |

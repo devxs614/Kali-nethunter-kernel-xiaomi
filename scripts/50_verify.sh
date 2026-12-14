@@ -16,7 +16,7 @@ pass() { ok "$*"; echo "OK    $*" >> "$REPORT"; }
 bad()  { warn "$*"; echo "FALLA $*" >> "$REPORT"; fail=$((fail+1)); }
 
 # 1) Versión
-VER="$(strings "$IMG" | grep -m1 '^Linux version ' || true)"
+VER="$(strings "$IMG" | grep -m1 -E '^Linux version [0-9]' || true)"
 echo "$VER" > "$WORK/verify_version.txt"
 case "$VER" in
   *"$LOCALVERSION_NH"*) pass "versión: $VER" ;;
@@ -26,6 +26,12 @@ esac
 # 2) IKCONFIG embebido
 "$K/scripts/extract-ikconfig" "$IMG" > "$WORK/verify.config" 2>/dev/null || true
 [ -s "$WORK/verify.config" ] || die "No pude extraer IKCONFIG de $IMG"
+# El árbol original incrustaba mojito-stock_defconfig (4.14.190) en vez del .config
+# real; el parche propio 0006 lo corrige. Si reaparece, que se vea claramente.
+KV="$(make -s -C "$K" kernelversion 2>/dev/null || true)"
+if ! grep -q "Linux/arm64 ${KV%%-*}" "$WORK/verify.config"; then
+  bad "IKCONFIG no es el de este build (cabecera: $(sed -n 3p "$WORK/verify.config"))"
+fi
 while read -r s; do
   if grep -qx "CONFIG_${s}=y" "$WORK/verify.config"; then pass "CONFIG_${s}=y"
   else bad "CONFIG_${s} no es =y en el binario"; fi
