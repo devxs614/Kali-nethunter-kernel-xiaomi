@@ -175,6 +175,8 @@ jobs:
             work/verify.config
             work/bootimg_report.txt
             work/.smartpatch-*.log
+            work/build_errors.txt
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
 

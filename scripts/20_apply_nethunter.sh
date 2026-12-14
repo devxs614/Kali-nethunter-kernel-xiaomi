@@ -48,7 +48,7 @@ apply_patch() {
   set -e
   if [ $rc -eq 0 ]; then
     git add -A
-    git commit -q -m "nethunter: $name" -m "Aplicado por scripts/20_apply_nethunter.sh" || true
+    commit_patch "$file" "$name"
     if grep -q '^CLEAN' "$log_file"; then
       echo "APLICADO   $name" >> "$REPORT"; ok "Aplicado $name"
     else
@@ -69,6 +69,23 @@ apply_patch() {
       die "El parche obligatorio $name no aplica: hay que rebasarlo (ver TROUBLESHOOTING.md)"
     fi
     warn "NO aplica: $name (conflicto real). Omitido."
+  fi
+}
+
+# commit_patch <fichero> <etiqueta>: commitea lo aplicado conservando autor, fecha y
+# mensaje originales si el parche es de tipo git format-patch (respeta la autoría).
+commit_patch() {
+  local file="$1" name="$2" info author email subj date msg="$WORK/.mailinfo-msg"
+  info="$(git mailinfo "$msg" /dev/null < "$file" 2>/dev/null || true)"
+  author="$(sed -n 's/^Author: //p' <<<"$info")"
+  email="$(sed -n 's/^Email: //p' <<<"$info")"
+  subj="$(sed -n 's/^Subject: //p' <<<"$info")"
+  date="$(sed -n 's/^Date: //p' <<<"$info")"
+  if [ -n "$author" ] && [ -n "$email" ] && [ -n "$subj" ]; then
+    { echo "$subj"; echo; cat "$msg"; echo; echo "[NetHunter mojito] $name aplicado por scripts/20_apply_nethunter.sh"; } > "$WORK/.commit-msg"
+    git commit -q --author="$author <$email>" ${date:+--date="$date"} -F "$WORK/.commit-msg" || true
+  else
+    git commit -q -m "nethunter: $name" -m "Aplicado por scripts/20_apply_nethunter.sh" || true
   fi
 }
 

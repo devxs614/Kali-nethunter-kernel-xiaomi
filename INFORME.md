@@ -40,8 +40,9 @@ Pipeline completo `20 → 30 → 50 → 40` desde árbol limpio, rama `17.0` @ `
 - `repack_boot.py` probado con imágenes sintéticas header v2 y v3 (solo cambia el
   kernel; rechaza imágenes que exceden la partición). **No** se ha probado con el
   `boot.img` real de una ROM mojito: no hay descargas públicas de esas builds.
-- Rama `16.2` (Android 16): mismos 12 parches aplicados y 145/145 opciones OK; su build
-  completo lo hace el CI.
+- Rama `16.2` (Android 16) @ `c75f1d2`: mismo pipeline completo, **EXIT 0**: los mismos
+  15 parches (9 de Kali procesados + 6 propios), 145/145 opciones OK y **46/46**
+  comprobaciones estáticas. Binario distinto del de A17 (otro árbol y otra config).
 
 
 ## 2. Entorno y procedencia (canal `stable`)

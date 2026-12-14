@@ -6,7 +6,7 @@
 #   - SHA256SUMS.txt
 source "$(dirname "$0")/lib.sh"
 B="$K/out/arch/arm64/boot"
-OUT="$REPO_ROOT/prebuilt"
+OUT="${OUT_DIR:-$REPO_ROOT/prebuilt}"
 [ -s "$B/Image" ] || die "No hay $B/Image: compila primero (30_build_kernel.sh)"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
