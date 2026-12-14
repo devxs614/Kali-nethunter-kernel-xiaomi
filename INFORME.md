@@ -45,6 +45,18 @@ Pipeline completo `20 → 30 → 50 → 40` desde árbol limpio, rama `17.0` @ `
   comprobaciones estáticas. Binario distinto del de A17 (otro árbol y otra config).
 
 
+## 1c. CI (GitHub Actions, `ubuntu-24.04`)
+
+| Commit | Android 17 (`17.0`) | Android 16 (`16.2`) | Nota |
+|---|---|---|---|
+| `b86df85` (todos los arreglos) | ✅ 24 min | ✅ 20 min | Build en frío: dependencias, toolchain, clonado, parches, LTO/CFI, verificación y empaquetado |
+| `b41e111` (estado final de la rama) | ✅ 7 min | ✅ 7,5 min | Con ccache persistente |
+
+Cada run sube `nethunter-mojito-<android>-<n>` (ZIP AnyKernel3, paquete Kali, serie de
+parches, config, `SHA256SUMS.txt`) y `logs-<android>-<n>`. La **release** no se ha
+publicado todavía: el workflow solo publica desde `main` (o con *Run workflow* una vez
+que el workflow esté en `main`).
+
 ## 2. Entorno y procedencia (canal `stable`)
 
 | Pieza | Origen | Commit |
@@ -191,8 +203,9 @@ Encargo §16:
 - [x] `50_verify.sh` en verde para todos los símbolos núcleo (vía IKCONFIG real).
 - [x] `40_package.sh` produce `*-AnyKernel3.zip` y `SHA256SUMS.txt` (+ `boot.img` si se
       aporta el boot de la ROM).
-- [ ] Workflow de Actions de principio a fin + release: ver estado del CI en §1c. La
-      **release** se publica desde `main` (falta fusionar la rama) o con *Run workflow*.
+- [x] Workflow de Actions de principio a fin en verde con artefactos (§1c).
+- [ ] **Release** de GitHub: se publica al fusionar esta rama en `main` (o con *Run
+      workflow* desde `main`). Pendiente de esa decisión del dueño del repo.
 - [x] `devices.yml.fragment` (YAML válido) y estructura `seventeen/mojito-los/` en el paquete Kali.
 - [x] `README.md`, `GUIA_DE_FLASHEO.md`, `INFORME.md`, `TROUBLESHOOTING.md` (+ `PRUEBAS.md`) en español.
 - [x] Riesgos y ruta de recuperación documentados de forma destacada.
