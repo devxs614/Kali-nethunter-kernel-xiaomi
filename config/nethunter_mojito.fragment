@@ -1,0 +1,200 @@
+# =============================================================================
+#  Fragmento NetHunter para Redmi Note 10 (mojito/sunny), Linux 4.14 (openela)
+#  Se fusiona sobre arch/arm64/configs/mojito_defconfig con merge_config.sh.
+#  Vía A: todo built-in (=y), sin CONFIG_MODULES (el defconfig base lo trae off).
+#  Los símbolos obligatorios ("núcleo NetHunter") están en config/nethunter_core.list:
+#  si alguno no queda en =y tras olddefconfig, el build se detiene.
+# =============================================================================
+
+# --- General -----------------------------------------------------------------
+# PostgreSQL (BD de Metasploit)
+CONFIG_SYSVIPC=y
+CONFIG_POSIX_MQUEUE=y
+CONFIG_DEFAULT_HOSTNAME="kali"
+CONFIG_KALLSYMS=y
+# KALLSYMS_ALL exige DEBUG_KERNEL en este árbol; no se activa para no arrastrar opciones de depuración.
+# /proc/config.gz (verificación)
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
+# CONFIG_LOCALVERSION_AUTO is not set
+
+# --- Wireless core / mac80211 (base de la inyección) --------------------------
+CONFIG_CFG80211=y
+# aircrack-ng y cía. usan WEXT
+CONFIG_CFG80211_WEXT=y
+# SoftMAC: inyección y drivers USB
+CONFIG_MAC80211=y
+CONFIG_MAC80211_MESH=y
+CONFIG_MAC80211_RC_MINSTREL=y
+CONFIG_MAC80211_RC_MINSTREL_HT=y
+CONFIG_NL80211_TESTMODE=y
+
+# --- WiFi USB externos (monitor + inyección por OTG) --------------------------
+# Atheros
+CONFIG_WLAN_VENDOR_ATH=y
+CONFIG_ATH9K=y
+# AR9271 (TL-WN722N v1)
+CONFIG_ATH9K_HTC=y
+# AR9170
+CONFIG_CARL9170=y
+CONFIG_ATH6KL=y
+CONFIG_ATH6KL_USB=y
+# MediaTek
+CONFIG_WLAN_VENDOR_MEDIATEK=y
+CONFIG_MT7601U=y
+# Ralink
+CONFIG_WLAN_VENDOR_RALINK=y
+CONFIG_RT2X00=y
+CONFIG_RT2500USB=y
+CONFIG_RT73USB=y
+# RT3070/RT5370 (Alfa AWUS036NH)
+CONFIG_RT2800USB=y
+CONFIG_RT2800USB_RT33XX=y
+CONFIG_RT2800USB_RT35XX=y
+CONFIG_RT2800USB_RT3573=y
+CONFIG_RT2800USB_RT53XX=y
+CONFIG_RT2800USB_RT55XX=y
+CONFIG_RT2800USB_UNKNOWN=y
+# Realtek (in-tree)
+CONFIG_WLAN_VENDOR_REALTEK=y
+# RTL8187L
+CONFIG_RTL8187=y
+CONFIG_RTL_CARDS=y
+CONFIG_RTL8192CU=y
+# + RTL8188EUS vía parche de Kali
+CONFIG_RTL8XXXU=y
+CONFIG_RTL8XXXU_UNTESTED=y
+# Realtek (añadidos por parches de Kali)
+# aircrack-ng rtl8812au/8821au/8814au
+CONFIG_88XXAU=y
+# rtw88 (backport Kali)
+CONFIG_RTW88=y
+CONFIG_RTW88_8822BU=y
+CONFIG_RTW88_8822CU=y
+CONFIG_RTW88_8821CU=y
+CONFIG_RTW88_8723DU=y
+# 8812AU/8821AU/8814AU los cubre 88XXAU (inyección probada): no se duplican en rtw88.
+# CONFIG_RTW88_8812AU is not set
+# CONFIG_RTW88_8821AU is not set
+# CONFIG_RTW88_8814AU is not set
+# ZyDAS
+CONFIG_WLAN_VENDOR_ZYDAS=y
+CONFIG_USB_ZD1201=y
+CONFIG_ZD1211RW=y
+# RNDIS WLAN
+CONFIG_USB_NET_RNDIS_HOST=y
+CONFIG_USB_NET_RNDIS_WLAN=y
+
+# --- USB Ethernet (pivoting por cable) ----------------------------------------
+CONFIG_USB_USBNET=y
+CONFIG_USB_RTL8150=y
+CONFIG_USB_RTL8152=y
+CONFIG_USB_NET_AX8817X=y
+CONFIG_USB_NET_AX88179_178A=y
+CONFIG_USB_NET_CDCETHER=y
+CONFIG_USB_NET_CDC_NCM=y
+
+# --- Bluetooth (BT-Arsenal) ---------------------------------------------------
+CONFIG_BT=y
+CONFIG_BT_RFCOMM=y
+CONFIG_BT_RFCOMM_TTY=y
+CONFIG_BT_BNEP=y
+CONFIG_BT_BNEP_MC_FILTER=y
+CONFIG_BT_BNEP_PROTO_FILTER=y
+CONFIG_BT_HIDP=y
+# dongles USB (CSR8510, UB500...)
+CONFIG_BT_HCIBTUSB=y
+CONFIG_BT_HCIBTUSB_BCM=y
+CONFIG_BT_HCIBTUSB_RTL=y
+CONFIG_BT_HCIUART=y
+CONFIG_BT_HCIUART_H4=y
+CONFIG_BT_HCIBCM203X=y
+CONFIG_BT_HCIBPA10X=y
+CONFIG_BT_HCIBFUSB=y
+# BT interno vía bluebinder (VHCI)
+CONFIG_BT_HCIVHCI=y
+CONFIG_ANDROID_BINDER_IPC=y
+
+# --- USB Gadget / ConfigFS (HID/BadUSB, RNDIS, serie, mass-storage) ------------
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_SERIAL=y
+CONFIG_USB_CONFIGFS_ACM=y
+CONFIG_USB_CONFIGFS_OBEX=y
+CONFIG_USB_CONFIGFS_NCM=y
+CONFIG_USB_CONFIGFS_ECM=y
+CONFIG_USB_CONFIGFS_ECM_SUBSET=y
+CONFIG_USB_CONFIGFS_RNDIS=y
+CONFIG_USB_CONFIGFS_EEM=y
+# DriveDroid
+CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+# HID / BadUSB / DuckHunter
+CONFIG_USB_CONFIGFS_F_HID=y
+
+# --- USB host: CDC-ACM y conversores serie (Proxmark, Arduino...) -------------
+CONFIG_USB_ACM=y
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_CONSOLE=y
+CONFIG_USB_SERIAL_GENERIC=y
+CONFIG_USB_SERIAL_CH341=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
+CONFIG_USB_SERIAL_CP210X=y
+CONFIG_USB_SERIAL_PL2303=y
+
+# --- SDR (RTL-SDR, HackRF, AirSpy) --------------------------------------------
+CONFIG_MEDIA_SUPPORT=y
+CONFIG_MEDIA_DIGITAL_TV_SUPPORT=y
+CONFIG_MEDIA_SDR_SUPPORT=y
+CONFIG_MEDIA_USB_SUPPORT=y
+CONFIG_USB_AIRSPY=y
+CONFIG_USB_HACKRF=y
+CONFIG_USB_MSI2500=y
+CONFIG_DVB_USB_V2=y
+# RTL2832U
+CONFIG_DVB_USB_RTL28XXU=y
+CONFIG_DVB_RTL2830=y
+CONFIG_DVB_RTL2832=y
+CONFIG_DVB_RTL2832_SDR=y
+CONFIG_DVB_SI2168=y
+# sintonizador R820T/R820T2
+CONFIG_MEDIA_TUNER_R820T=y
+CONFIG_MEDIA_TUNER_E4000=y
+CONFIG_MEDIA_TUNER_FC0012=y
+CONFIG_MEDIA_TUNER_FC0013=y
+CONFIG_MEDIA_TUNER_FC2580=y
+
+# --- CAN bus (CARsenal) -------------------------------------------------------
+CONFIG_CAN=y
+CONFIG_CAN_RAW=y
+CONFIG_CAN_BCM=y
+CONFIG_CAN_GW=y
+CONFIG_CAN_DEV=y
+CONFIG_CAN_VCAN=y
+CONFIG_CAN_SLCAN=y
+CONFIG_CAN_CALC_BITTIMING=y
+CONFIG_CAN_GS_USB=y
+CONFIG_CAN_KVASER_USB=y
+CONFIG_CAN_PEAK_USB=y
+CONFIG_CAN_8DEV_USB=y
+CONFIG_CAN_EMS_USB=y
+CONFIG_CAN_MCP251X=y
+CONFIG_NET_EMATCH=y
+CONFIG_NET_EMATCH_CANID=y
+CONFIG_VSOCKETS=y
+CONFIG_NETLINK_DIAG=y
+
+# --- NFS (cliente y servidor) -------------------------------------------------
+CONFIG_NETWORK_FILESYSTEMS=y
+CONFIG_NFS_FS=y
+CONFIG_NFS_V2=y
+CONFIG_NFS_V3=y
+CONFIG_NFS_V4=y
+CONFIG_NFSD=y
+CONFIG_NFSD_V3=y
+CONFIG_NFSD_V4=y
+
+# --- Red extra útil en pentest ------------------------------------------------
+CONFIG_MACVLAN=y
+CONFIG_TUN=y
+
+# --- Imagen de salida ---------------------------------------------------------
+CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE=y

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Filtro de rebase para add-rtl8188eus-to-rtl8xxxu-drivers.patch (Kali).
+# El árbol 4.14.357-openela ya trae el backport de stable que cierra
+# `struct rtl8723bu_c2h` con `} __packed;` en lugar de `};`. El parche de Kali
+# usa el contexto antiguo, así que adaptamos SOLO esa línea de contexto.
+# Lee el parche por stdin y escribe el parche adaptado por stdout.
+exec perl -0pe 's/( \t\t\} __packed ra_report;\n \t\};\n) \};\n/$1 } __packed;\n/'
