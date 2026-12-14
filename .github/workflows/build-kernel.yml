@@ -80,14 +80,27 @@ jobs:
       - name: Dependencias
         run: bash scripts/00_setup_env.sh
 
-      - name: Cache toolchain (AOSP Clang fijado)
-        uses: actions/cache@v4
+      - name: Claves de caché
+        id: keys
+        run: |
+          echo "clang=clang-$(grep -oP 'CLANG_VERSION:=\K[^}]+' config/build.env)-$(grep -oP 'CLANG_AOSP_COMMIT:=\K[0-9a-f]+' config/build.env)" >> "$GITHUB_OUTPUT"
+
+      - name: Restaurar toolchain (AOSP Clang fijado)
+        id: tc-cache
+        uses: actions/cache/restore@v4
         with:
           path: work/toolchains
-          key: clang-${{ hashFiles('config/build.env') }}
+          key: ${{ steps.keys.outputs.clang }}
 
       - name: Toolchain Clang
         run: bash scripts/05_fetch_toolchain.sh
+
+      - name: Guardar toolchain
+        if: steps.tc-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: work/toolchains
+          key: ${{ steps.keys.outputs.clang }}
 
       - name: Obtener fuentes (kernel + kali builder + AnyKernel3)
         run: bash scripts/10_fetch_sources.sh
@@ -95,15 +108,22 @@ jobs:
       - name: Aplicar NetHunter (parches + config)
         run: bash scripts/20_apply_nethunter.sh
 
-      - name: Cache ccache
-        uses: actions/cache@v4
+      - name: Restaurar ccache
+        uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-${{ github.sha }}
+          key: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-${{ github.run_id }}
           restore-keys: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-
 
       - name: Compilar
         run: bash scripts/30_build_kernel.sh
+
+      - name: Guardar ccache (también si la compilación falla)
+        if: always() && hashFiles('.ccache/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.ksrc_branch }}-${{ env.CFI_MODE }}-${{ github.run_id }}
 
       - name: Verificar binario (IKCONFIG + símbolos)
         run: bash scripts/50_verify.sh
