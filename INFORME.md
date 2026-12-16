@@ -15,8 +15,9 @@ teléfono y los riesgos. Fecha de este informe: **14-dic-2026**.
 - Entregables: ZIP AnyKernel3 (`a17` y `a16`), paquete para `kali-nethunter-kernels`,
   instalador de kernel generado con el **instalador oficial de Kali**, serie de parches GPL,
   config embebida, `SHA256SUMS.txt`; `boot.img` bajo demanda.
-- **Release publicada:** [`build-7`](https://github.com/devxs614/Kali-nethunter-kernel-xiaomi/releases/tag/build-7)
-  (15-dic-2026, desde `main` @ `2923daa`).
+- **Releases publicadas:** [`build-7`](https://github.com/devxs614/Kali-nethunter-kernel-xiaomi/releases/tag/build-7)
+  (15-dic-2026, `main` @ `2923daa`) y [`build-9`](https://github.com/devxs614/Kali-nethunter-kernel-xiaomi/releases/tag/build-9)
+  (16-dic-2026, `main` @ `4fb1395`: añade `…-kali-kernel-installer.zip` e ids `mojito-los`/`mojito-16`).
 - **Pendiente:** pruebas en el teléfono ([PRUEBAS.md](PRUEBAS.md)) y, con sus resultados,
   el *merge request* a Kali.
 
@@ -62,6 +63,11 @@ parches, config, `SHA256SUMS.txt`) y `logs-<android>-<n>`.
 publicada con 13 ficheros. Comprobado descargando de la release: el ZIP `a17` coincide con
 `SHA256SUMS.txt`, lleva `Linux 4.14.357-openela-NetHunter-mojito`, `device.name1=mojito`,
 `device.name2=sunny` e `IS_SLOT_DEVICE=1`.
+
+**Release `build-9`** (push a `main` @ `4fb1395`, 16-dic-2026): A17 ✅ y A16 ✅, 15 ficheros
+(los anteriores + `…-kali-kernel-installer.zip` de cada versión). Comprobado descargando
+de la release: el instalador de Kali `a17` coincide con `SHA256SUMS.txt` y lleva nuestra
+`Image`, `device.name1=mojito`, `device.name2=sunny` y `do.modules=0`.
 
 ## 1d. Validación con el instalador oficial de Kali (§12.3, paso 4)
 
@@ -235,7 +241,7 @@ Encargo §16:
 - [x] `40_package.sh` produce `*-AnyKernel3.zip` y `SHA256SUMS.txt` (+ `boot.img` si se
       aporta el boot de la ROM).
 - [x] Workflow de Actions de principio a fin en verde con artefactos (§1c).
-- [x] **Release** de GitHub publicada: `build-7` (§1c).
+- [x] **Release** de GitHub publicada: `build-7` y `build-9` (§1c).
 - [x] `devices.yml.fragment` (YAML válido) y estructuras `seventeen/mojito-los/` y
       `sixteen/mojito-16/` en el paquete Kali.
 - [x] El instalador oficial de Kali genera el instalador de kernel para ambos ids (§1d).

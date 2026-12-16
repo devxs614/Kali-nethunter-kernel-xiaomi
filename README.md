@@ -40,7 +40,7 @@ para auditoría seria usa un **adaptador USB** (AR9271 o RTL8812AU).
 
 ## Descargar
 
-1. Pestaña **[Releases](../../releases)** (la primera: [`build-7`](../../releases/tag/build-7)) → baja `NetHunter-mojito-a17-<fecha>-<commit>-AnyKernel3.zip`
+1. Pestaña **[Releases](../../releases)** (la más reciente: [`releases/latest`](../../releases/latest)) → baja `NetHunter-mojito-a17-<fecha>-<commit>-AnyKernel3.zip`
    (o `a16` si tu ROM es Android 16) y `SHA256SUMS.txt`.
 2. Verifica: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
 3. Si aún no hay release, cada ejecución de **Actions → Build NetHunter Kernel** deja los
