@@ -56,7 +56,7 @@ jobs:
           - label: "Android 16 (rama 16.2)"
             ksrc_branch: "16.2"
             andver: sixteen
-            kernel_id: mojito-los
+            kernel_id: mojito-16
     env:
       KSRC_BRANCH: ${{ matrix.ksrc_branch }}
       ANDVER: ${{ matrix.andver }}
@@ -129,6 +129,11 @@ jobs:
       - name: Verificar binario (IKCONFIG + símbolos)
         run: bash scripts/50_verify.sh
 
+      - name: Instalador oficial de Kali (validación del MR)
+        # Depende de repos externos de Kali: si falla se anota, pero no bloquea la release.
+        continue-on-error: true
+        run: bash scripts/60_kali_installer.sh
+
       - name: Empaquetar (AnyKernel3 + paquete Kali + boot.img si hay stock)
         run: bash scripts/40_package.sh
 
@@ -177,6 +182,7 @@ jobs:
             work/bootimg_report.txt
             work/.smartpatch-*.log
             work/build_errors.txt
+            work/kali_installer.log
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30

@@ -71,6 +71,12 @@ cp "$REPO_ROOT/nethunter-device/devices.yml.fragment" "$KP/devices.yml.fragment"
 ( cd "$KP" && zip -qr9 -X "$OUT/$NAME-kali-nethunter-kernels.zip" . )
 ok "Paquete MR Kali: $OUT/$NAME-kali-nethunter-kernels.zip ($ANDVER/$KERNEL_ID/Image)"
 
+# Instalador de kernel generado por el instalador OFICIAL de Kali (60_kali_installer.sh).
+if [ -f "$WORK/kali-kernel-installer.zip" ]; then
+  cp "$WORK/kali-kernel-installer.zip" "$OUT/$NAME-kali-kernel-installer.zip"
+  ok "Instalador de kernel de Kali: $OUT/$NAME-kali-kernel-installer.zip"
+fi
+
 # --- 4) Fuente correspondiente (GPL-2.0): serie de parches sobre el commit base ----
 PS="$WORK/nethunter-patches"
 rm -rf "$PS"; mkdir -p "$PS"

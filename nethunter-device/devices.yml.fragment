@@ -7,9 +7,15 @@
         rootfs : full
         docs   : "https://github.com/devxs614/Kali-nethunter-kernel-xiaomi"
         note   : "mojito/sunny. HID, qcacld injection, ath9k_htc, rtl8188eus, rtl88xxau, rtw88, mt7601u, BT-Arsenal (VHCI), NFS, CAN, SDR"
+      - id     : mojito-16
+        name   : Xiaomi Redmi Note 10 (AOSP Android 16)
+        android: sixteen
+        rootfs : full
+        docs   : "https://github.com/devxs614/Kali-nethunter-kernel-xiaomi"
+        note   : "mojito/sunny. HID, qcacld injection, ath9k_htc, rtl8188eus, rtl88xxau, rtw88, mt7601u, BT-Arsenal (VHCI), NFS, CAN, SDR"
     kernels:
       - id          : mojito-los
-        description : Xiaomi Redmi Note 10 for LineageOS 24 / PixelOS 17 (and Android 16 AOSP ROMs)
+        description : Xiaomi Redmi Note 10 for LineageOS 24 / PixelOS 17 (Android 17)
         kernelstring: NetHunter kernel for Redmi Note 10 (mojito/sunny)
         arch        : arm64
         devicenames : mojito,sunny,mojito_global,sunny_global,mojito_eea,sunny_eea
@@ -25,6 +31,17 @@
             author     : devxs614
             source     : 'git clone https://github.com/devxs614/Kali-nethunter-kernel-xiaomi (scripts 10_fetch_sources.sh + 20_apply_nethunter.sh over ximi-mojito/android_kernel_xiaomi_mojito -b 17.0)'
             features   : [BT_RFCOMM, Internal_BT, RTL-BT, HID-4, Injection, QCACLD, ATH9K_HTC, RTL8188EUS, RTL88XXAU, RTW88, NFS, CAN, SDR]
+      - id          : mojito-16
+        description : Xiaomi Redmi Note 10 for AOSP ROMs on Android 16
+        kernelstring: NetHunter kernel for Redmi Note 10 (mojito/sunny)
+        arch        : arm64
+        devicenames : mojito,sunny,mojito_global,sunny_global,mojito_eea,sunny_eea
+        block       : /dev/block/bootdevice/by-name/boot
+        resolution  : 1080x2400
+        version     : 1.0
+        modules     : 0
+        slot_device : 1
+        versions    :
           - android    : sixteen
             linux      : 4.14.357
             description: AOSP ROMs on Android 16 QPR2 (LineageOS 23.2 / PixelOS 16)

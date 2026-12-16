@@ -23,8 +23,10 @@ jobs:
           python3 - <<'EOF'
           import yaml, glob
           d = yaml.safe_load(open('nethunter-device/devices.yml.fragment'))
-          k = d[0]['mojito']['kernels'][0]
-          assert k['id'] == 'mojito-los' and k['slot_device'] == 1
+          ks = {k['id']: k for k in d[0]['mojito']['kernels']}
+          assert set(ks) == {'mojito-los', 'mojito-16'}, ks.keys()
+          assert [v['android'] for v in ks['mojito-los']['versions']] == ['seventeen']
+          assert [v['android'] for v in ks['mojito-16']['versions']] == ['sixteen']
           for f in glob.glob('.github/workflows/*.yml'):
               yaml.safe_load(open(f))
           print('YAML OK')
