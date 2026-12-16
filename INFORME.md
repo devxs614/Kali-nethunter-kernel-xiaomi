@@ -13,9 +13,12 @@ teléfono y los riesgos. Fecha de este informe: **14-dic-2026**.
 - **145/145** opciones pedidas quedan como se pidió; **28/28** símbolos núcleo `=y` en el
   binario y **46/46** comprobaciones estáticas superadas.
 - Entregables: ZIP AnyKernel3 (`a17` y `a16`), paquete para `kali-nethunter-kernels`,
-  serie de parches GPL, config embebida, `SHA256SUMS.txt`; `boot.img` bajo demanda.
-- **Pendiente:** pruebas en el teléfono ([PRUEBAS.md](PRUEBAS.md)) y publicar la release
-  desde `main` (ver §9).
+  instalador de kernel generado con el **instalador oficial de Kali**, serie de parches GPL,
+  config embebida, `SHA256SUMS.txt`; `boot.img` bajo demanda.
+- **Release publicada:** [`build-7`](https://github.com/devxs614/Kali-nethunter-kernel-xiaomi/releases/tag/build-7)
+  (15-dic-2026, desde `main` @ `2923daa`).
+- **Pendiente:** pruebas en el teléfono ([PRUEBAS.md](PRUEBAS.md)) y, con sus resultados,
+  el *merge request* a Kali.
 
 ## 1b. Resultado del build de validación (local, mismo script que el CI)
 
@@ -53,9 +56,36 @@ Pipeline completo `20 → 30 → 50 → 40` desde árbol limpio, rama `17.0` @ `
 | `b41e111` (estado final de la rama) | ✅ 7 min | ✅ 7,5 min | Con ccache persistente |
 
 Cada run sube `nethunter-mojito-<android>-<n>` (ZIP AnyKernel3, paquete Kali, serie de
-parches, config, `SHA256SUMS.txt`) y `logs-<android>-<n>`. La **release** no se ha
-publicado todavía: el workflow solo publica desde `main` (o con *Run workflow* una vez
-que el workflow esté en `main`).
+parches, config, `SHA256SUMS.txt`) y `logs-<android>-<n>`.
+
+**Release `build-7`** (push a `main` @ `2923daa`, 15-dic-2026): A17 ✅ y A16 ✅, release
+publicada con 13 ficheros. Comprobado descargando de la release: el ZIP `a17` coincide con
+`SHA256SUMS.txt`, lleva `Linux 4.14.357-openela-NetHunter-mojito`, `device.name1=mojito`,
+`device.name2=sunny` e `IS_SLOT_DEVICE=1`.
+
+## 1d. Validación con el instalador oficial de Kali (§12.3, paso 4)
+
+`scripts/60_kali_installer.sh` (también en el CI) toma `kali-nethunter-installer` @
+`07426bc` y el `devices.yml` oficial @ `820d5c1` (SHA256 fijado), inserta nuestra entrada
+en su sitio alfabético (tras `mocha`; el fichero completo, 130 dispositivos, sigue siendo
+YAML válido), coloca `<android>/<id>/Image` y ejecuta `build.py -i`:
+
+| Kernel id | Comando | Resultado |
+|---|---|---|
+| `mojito-los` (A17) | `build.py -i -k mojito-los` | ✅ `kernel-nethunter-…-mojito-los-seventeen.zip` |
+| `mojito-16` (A16) | `build.py -i -k mojito-16 --sixteen` | ✅ `kernel-nethunter-…-mojito-16-sixteen.zip` |
+
+En ambos, la `Image` es idéntica byte a byte a la compilada, `anykernel.sh` lleva nuestros
+`device.name`, `kernel.string` y `do.modules=0`, e incluye 181 ficheros de firmware de
+adaptadores USB. Hallazgos que cambiaron el paquete:
+
+- El instalador **no tiene `--seventeen`**; solo autoselecciona la versión si el id está en
+  una única carpeta → se pasa a **dos ids** (`mojito-los` A17, `mojito-16` A16).
+- Ya no usa `block`/`slot_device`: detecta `boot_a`/`boot_b` por `androidboot.slot_suffix`
+  (correcto en mojito). La clave nueva `boot_partition` no se usa (en A/B no existe
+  `by-name/boot` sin sufijo).
+- Nuestro ZIP AnyKernel3 sí usa `BLOCK=…/by-name/boot` + `IS_SLOT_DEVICE=1`: AnyKernel3
+  resuelve `target=$BLOCK$SLOT` → `boot_a`/`boot_b` (comprobado en su `ak3-core.sh`).
 
 ## 2. Entorno y procedencia (canal `stable`)
 
@@ -127,8 +157,9 @@ que el workflow esté en `main`).
    un driver fuera de árbol provoca un pánico CFI en hardware. LTO/CFI no se desactivan.
 5. **Toolchain AOSP Clang r547379** en vez de Neutron/antman: es de Google, se fija por
    commit y es la familia que usan las ROMs para este árbol.
-6. **Un solo id `mojito-los` con dos `versions`** (`seventeen` y `sixteen`) en
-   `devices.yml`, como permite el esquema de Kali, en lugar de ids separados.
+6. **Dos ids en `devices.yml`**: `mojito-los` (Android 17) y `mojito-16` (Android 16), como
+   proponía el encargo. Se probó primero un único id con dos `versions`, pero el instalador
+   oficial no tiene `--seventeen` y no podría generar el de A17 (§1d).
 7. **`boot.img` bajo demanda:** se genera solo a partir del `boot.img` de la ROM del
    usuario (`stock_boot_url` o `work/stock_boot.img`), con `mkbootimg` AOSP en x86_64
    (el `magiskboot` de AnyKernel3 es ARM). `repack_boot.py` verifica que solo cambia el kernel.
@@ -204,9 +235,10 @@ Encargo §16:
 - [x] `40_package.sh` produce `*-AnyKernel3.zip` y `SHA256SUMS.txt` (+ `boot.img` si se
       aporta el boot de la ROM).
 - [x] Workflow de Actions de principio a fin en verde con artefactos (§1c).
-- [ ] **Release** de GitHub: se publica al fusionar esta rama en `main` (o con *Run
-      workflow* desde `main`). Pendiente de esa decisión del dueño del repo.
-- [x] `devices.yml.fragment` (YAML válido) y estructura `seventeen/mojito-los/` en el paquete Kali.
+- [x] **Release** de GitHub publicada: `build-7` (§1c).
+- [x] `devices.yml.fragment` (YAML válido) y estructuras `seventeen/mojito-los/` y
+      `sixteen/mojito-16/` en el paquete Kali.
+- [x] El instalador oficial de Kali genera el instalador de kernel para ambos ids (§1d).
 - [x] `README.md`, `GUIA_DE_FLASHEO.md`, `INFORME.md`, `TROUBLESHOOTING.md` (+ `PRUEBAS.md`) en español.
 - [x] Riesgos y ruta de recuperación documentados de forma destacada.
 - [x] Créditos y licencias (GPL-2.0, autoría original de cada parche conservada en la serie).
@@ -224,10 +256,8 @@ Reproducibilidad (EE.5):
 
 ## 9. Siguientes pasos
 
-1. **Publicar la release:** fusionar esta rama en `main` (el push a `main` publica la
-   release `build-<n>`), o, ya en `main`, *Actions → Run workflow*.
-2. **Pruebas en el teléfono** con [PRUEBAS.md](PRUEBAS.md) y reportar resultados.
-3. Ajustar `features` en `nethunter-device/devices.yml.fragment` a lo probado y enviar
+1. **Pruebas en el teléfono** con [PRUEBAS.md](PRUEBAS.md) y reportar resultados.
+2. Ajustar `features` en `nethunter-device/devices.yml.fragment` a lo probado y enviar
    el MR a Kali ([README_merge_request.md](nethunter-device/README_merge_request.md)).
-4. Mantenimiento: el *nightly* mensual avisa si un cambio upstream rompe un parche; para
+3. Mantenimiento: el *nightly* mensual avisa si un cambio upstream rompe un parche; para
    un nuevo *stable*, actualizar los SHAs de `config/build.env` tras un build verde.

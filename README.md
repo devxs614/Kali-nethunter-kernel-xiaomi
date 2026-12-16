@@ -40,7 +40,7 @@ para auditoría seria usa un **adaptador USB** (AR9271 o RTL8812AU).
 
 ## Descargar
 
-1. Pestaña **[Releases](../../releases)** → baja `NetHunter-mojito-a17-<fecha>-<commit>-AnyKernel3.zip`
+1. Pestaña **[Releases](../../releases)** (la primera: [`build-7`](../../releases/tag/build-7)) → baja `NetHunter-mojito-a17-<fecha>-<commit>-AnyKernel3.zip`
    (o `a16` si tu ROM es Android 16) y `SHA256SUMS.txt`.
 2. Verifica: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
 3. Si aún no hay release, cada ejecución de **Actions → Build NetHunter Kernel** deja los
@@ -52,7 +52,8 @@ Cada build publica además:
 |---|---|
 | `…-AnyKernel3.zip` | **Instalar** (recovery / `adb sideload`). Solo cambia el kernel. |
 | `…-boot.img` | Solo si se lanzó con `stock_boot_url`: `fastboot boot`/`flash` |
-| `…-kali-nethunter-kernels.zip` | Estructura `<android>/mojito-los/Image` + `devices.yml` para el MR a Kali |
+| `…-kali-nethunter-kernels.zip` | Estructura `seventeen/mojito-los/Image` o `sixteen/mojito-16/Image` + `devices.yml` para el MR a Kali |
+| `…-kali-kernel-installer.zip` | El mismo kernel empaquetado por el **instalador oficial de Kali** (`build.py -i`): prueba de que el MR funciona; alternativa al ZIP AnyKernel3 que además añade firmware de adaptadores USB |
 | `…-nethunter-patches.zip` | Fuente correspondiente (GPL): serie de parches sobre el commit base |
 | `…-config.txt` | `.config` extraído **del propio binario** |
 | `…-Image.gz-dtb`, `…-dtbo.img` | Referencia (no hacen falta para instalar) |
@@ -79,6 +80,7 @@ bash scripts/10_fetch_sources.sh  # kernel + kali-nethunter-kernel-builder + Any
 bash scripts/20_apply_nethunter.sh
 bash scripts/30_build_kernel.sh
 bash scripts/50_verify.sh
+bash scripts/60_kali_installer.sh # (opcional) valida el paquete con el instalador oficial de Kali
 bash scripts/40_package.sh        # -> prebuilt/
 ```
 
@@ -94,6 +96,7 @@ scripts/smartpatch.py             aplica parches omitiendo hunks ya presentes; r
 scripts/30_build_kernel.sh        Clang/LLVM, LTO+CFI, Image + DTB/DTBO
 scripts/50_verify.sh              IKCONFIG del binario + símbolos de cada driver/parche
 scripts/40_package.sh             ZIP AnyKernel3, paquete Kali, serie de parches, boot.img opcional
+scripts/60_kali_installer.sh      valida el paquete del MR con el instalador oficial de Kali (build.py -i)
 scripts/repack_boot.py            boot.img = boot de tu ROM con SOLO el kernel cambiado
 patches/4.14/                     arreglos propios para este árbol (+ rebase/ filtros de contexto)
 anykernel/anykernel.sh            AnyKernel3 para mojito/sunny (A/B, solo kernel)

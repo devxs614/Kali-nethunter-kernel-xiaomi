@@ -181,6 +181,12 @@ fastboot flash boot nethunter_boot.img   # escribe en el slot activo
 fastboot reboot
 ```
 
+**Opción C — instalador de kernel de Kali** (`…-kali-kernel-installer.zip`). Es el mismo
+kernel empaquetado por el instalador oficial de Kali NetHunter: además del kernel parchea el
+ramdisk como hace NetHunter y añade firmware de adaptadores USB. Se flashea igual que la
+opción A. La opción A es la más conservadora y la recomendada para la primera vez; la C aún
+no se ha probado en un mojito real.
+
 **Volver atrás (en cualquier momento):**
 ```bash
 adb reboot bootloader        # o Volumen − + Encendido con el teléfono apagado
